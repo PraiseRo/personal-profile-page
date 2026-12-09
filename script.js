@@ -206,6 +206,36 @@
         revealables.forEach(function (el) { el.classList.add("in"); });
     }
 
+    // ---------------------------------------------------------------- lightbox
+    // The inline plate is a button: clicking it opens the shot at full size in a
+    // native <dialog>, which brings Esc, focus trapping and the backdrop with it.
+    (function () {
+        var box = document.getElementById("lightbox");
+        if (!box || typeof box.showModal !== "function") return;
+        var shot = box.querySelector("img");
+        var opener = null;
+
+        document.addEventListener("click", function (e) {
+            var btn = e.target.closest && e.target.closest(".plate-zoom");
+            if (!btn || !shot) return;
+            var img = btn.querySelector("img");
+            if (!img) return;
+            opener = btn;
+            shot.src = img.currentSrc || img.src;
+            box.showModal();
+        });
+
+        box.addEventListener("click", function (e) {
+            // a click whose target is the dialog itself landed on the backdrop
+            if (e.target === box || e.target.closest(".lightbox-close")) box.close();
+        });
+
+        box.addEventListener("close", function () {
+            shot.removeAttribute("src");
+            if (opener) opener.focus();
+        });
+    })();
+
     // ---------------------------------------------------------------- github snapshot
     // The rows are authored statically, so the page reads fine with JS off and the
     // prose stays editable by hand. When data/repos.json exists, the volatile

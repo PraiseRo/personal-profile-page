@@ -106,7 +106,11 @@
                                 </dl>
                                 <a class="e-link" href="https://github.com/PraiseRo/JamLock">View the repo <span aria-hidden="true">↗</span></a>
                             </div>
-                            <div class="e-plate" aria-hidden="true"><img src="assets/previews/jamlock.png" alt="" width="1200" height="630" loading="lazy" decoding="async" /></div>
+                            <div class="e-plate">
+                                <button class="plate-zoom" type="button" aria-label="View the JamLock preview larger">
+                                    <img src="assets/previews/jamlock.png" alt="" width="1200" height="630" loading="lazy" decoding="async" />
+                                </button>
+                            </div>
                         </div>
                     </details>
 
@@ -139,7 +143,11 @@
                                 </dl>
                                 <span class="e-link e-status">Private · in development</span>
                             </div>
-                            <div class="e-plate" aria-hidden="true"><img src="assets/previews/re-cord.webp" alt="" width="1200" height="630" loading="lazy" decoding="async" /></div>
+                            <div class="e-plate">
+                                <button class="plate-zoom" type="button" aria-label="View the RE-CORD preview larger">
+                                    <img src="assets/previews/re-cord.webp" alt="" width="1200" height="630" loading="lazy" decoding="async" />
+                                </button>
+                            </div>
                         </div>
                     </details>
 
@@ -393,6 +401,11 @@
             </footer>
         </main>
     </div>
+
+    <dialog class="lightbox" id="lightbox" aria-label="Project preview">
+        <img alt="" width="1200" height="630" />
+        <button class="lightbox-close" type="button">Close</button>
+    </dialog>
 
     <script src="script.js" defer></script>
 </body>
