@@ -42,6 +42,9 @@ Any static host works; there is nothing to compile.
 | `styles.css` | Tokens, rail, sheet, plates, print styles |
 | `script.js` | ~190 lines: theme, clock, copy, reveals, pointer layer |
 | `assets/fonts/` | Geist and Geist Mono, both variable (100–900), subset to latin |
+| `data/repos.json` | GitHub snapshot the page reads for project facts |
+| `scripts/fetch-repos.js` | Refreshes that snapshot and the repo previews |
+| `assets/previews/` | GitHub repo cards, downloaded, served first-party |
 | `PLAN.md` | The research and plan this build came from |
 
 ## Make it yours
@@ -53,8 +56,30 @@ Any static host works; there is nothing to compile.
    `<dt>/<dd>` facts, a link, and a hand-drawn plate.
    They share `name="work"`, so opening one closes the rest.
    Each is linkable at `#work-1` … `#work-4`.
-4. **Plates** — hand-written SVG in the entry, cloned into the floating preview.
-   Replace the `<svg>` with anything (an `<img>` works too, or redraw the shapes).
+4. **Plates** — an `<img>` of the repo card in each entry, cloned into the floating
+   preview. Anything works here: a screenshot, a hand-drawn `<svg>`, a photo.
+
+## Where the projects come from
+
+`scripts/fetch-repos.js` reads the public GitHub API for `PraiseRo`, keeps the
+four repos listed in `CURATION` (in that order), and writes `data/repos.json` plus
+`assets/previews/<repo>.png` from GitHub's Open Graph cards. No token, because
+every listed repo is public.
+
+```bash
+node scripts/fetch-repos.js   # re-run after pushing something new
+```
+
+The written HTML is the source of truth for the prose; the snapshot only refreshes
+the volatile fields — language and last-updated date. If the file is missing or
+the fetch fails, the authored copy stays exactly as it is, with no empty rows.
+
+Edits worth knowing about:
+
+- To show a different repo, add it to `CURATION` and re-run the script.
+- If you set a `homepage` on a repo, it appears in the snapshot ready to link.
+- The page never calls GitHub at runtime, so visitors never hit the rate limit
+  and the page keeps its zero third-party requests.
 5. **Notes / elsewhere** — plain lists; swap the `href="#"` links.
 6. **Email** — `mailto:` plus the Copy button (`data-copy` on the button).
 7. **Colours** — `--paper`, `--ink`, `--muted`, `--rule`, `--accent` at the top of

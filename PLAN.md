@@ -168,9 +168,10 @@ Each phase leaves the site shippable; it never sits in a broken state.
 1. **Identity** — ✅ *resolved:* the real name is **Praise R. Okereke**, applied
    throughout (`<title>`, meta description, wordmark, favicon, colophon,
    `styles.css` header). Role, city and email are still the placeholders below.
-2. **Work** — do you have real projects and images? If not, I'll draw four
-   abstract plates by hand (no stock photos) and write plausible case copy for
-   you to replace.
+2. **Work** — ✅ *resolved:* the four entries are now real public repos
+   (`JamLock`, `SQUEEZR`, `Gitfolio`, `Project P`) sourced by
+   `scripts/fetch-repos.js` into `data/repos.json`, with GitHub's repo cards
+   downloaded to `assets/previews/` as the plates.
 3. **Depth** — four short entries (fast to read, like now), or four proper case
    sheets with a page each?
 4. **Rail** — go with the sticky left rail above, or keep the single centred

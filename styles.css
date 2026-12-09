@@ -253,6 +253,24 @@ h3 {
     color: var(--muted);
 }
 
+.role-line {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.role svg {
+    inline-size: 12px;
+    block-size: 12px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.75;
+}
+
 .rail-nav {
     display: grid;
     gap: 0.15rem;
@@ -677,6 +695,15 @@ h3 {
     width: 100%;
     height: 100%;
     overflow: visible;
+}
+
+.e-plate img,
+.plate-inner img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
 }
 
 .e-plate .base,
@@ -1153,15 +1180,18 @@ h3 {
 }
 
 /* ---------- Reveal ---------- */
+/* The transition lives on .in only, so entering animates and leaving snaps.
+   That way a block that scrolls away resets invisibly and replays cleanly on
+   the next pass, in either direction. */
 html.js [data-reveal] {
     opacity: 0;
     transform: translateY(12px);
-    transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
 }
 
 html.js [data-reveal].in {
     opacity: 1;
     transform: none;
+    transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
 }
 
 /* ---------- Rail collapse ---------- */

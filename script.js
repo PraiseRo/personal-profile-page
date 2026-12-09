@@ -189,20 +189,53 @@
     });
 
     // ---------------------------------------------------------------- reveals
+    // Replays on every crossing, in both directions. The observer stays attached
+    // for the life of the page and the class is toggled rather than set once, so
+    // scrolling back up or down re-triggers each block. The reset while offscreen
+    // is instant (the transition lives on .in in styles.css), so the reader only
+    // ever sees the fade-up, never a reverse animation.
     var revealables = document.querySelectorAll("[data-reveal]");
     if ("IntersectionObserver" in window) {
         var rIO = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
-                // also catch anything the reader has already scrolled past
-                if (!entry.isIntersecting && entry.boundingClientRect.top > 0) return;
-                entry.target.classList.add("in");
-                rIO.unobserve(entry.target);
+                entry.target.classList.toggle("in", entry.isIntersecting);
             });
-        }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+        }, { rootMargin: "-8% 0px -8% 0px", threshold: 0.08 });
         revealables.forEach(function (el) { rIO.observe(el); });
     } else {
         revealables.forEach(function (el) { el.classList.add("in"); });
     }
+
+    // ---------------------------------------------------------------- github snapshot
+    // The rows are authored statically, so the page reads fine with JS off and the
+    // prose stays editable by hand. When data/repos.json exists, the volatile
+    // fields are refreshed from it; a missing or broken file changes nothing.
+    function monthYear(iso) {
+        var d = new Date(iso + "T00:00:00Z");
+        if (isNaN(d)) return iso;
+        return d.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+    }
+
+    (function () {
+        if (!window.fetch || !document.querySelector(".entry .e-link")) return;
+        fetch("data/repos.json", { cache: "no-cache" })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (snap) {
+                if (!snap || !snap.repos) return;
+                snap.repos.forEach(function (repo) {
+                    var link = document.querySelector('.e-link[href="' + repo.url + '"]');
+                    if (!link) return;
+                    var entry = link.closest(".entry");
+                    if (!entry) return;
+                    var title = entry.querySelector(".e-title");
+                    if (title && repo.title) title.textContent = repo.title;
+                    var dds = entry.querySelectorAll(".e-facts dd");
+                    if (dds[0] && repo.language) dds[0].textContent = repo.language;
+                    if (dds[1] && repo.updated) dds[1].textContent = monthYear(repo.updated);
+                });
+            })
+            .catch(function () { /* keep the authored copy */ });
+    })();
 
     // ---------------------------------------------------------------- nav + progress
     var navLinks = Array.prototype.slice.call(document.querySelectorAll(".rail-nav a"));
@@ -370,9 +403,9 @@
         if (plateFor !== entry) {
             plateFor = entry;
             if (!svgCache.has(entry)) {
-                var svg = entry.querySelector(".e-plate svg");
-                if (!svg) return;
-                svgCache.set(entry, svg.outerHTML);
+                var art = entry.querySelector(".e-plate svg, .e-plate img");
+                if (!art) return;
+                svgCache.set(entry, art.outerHTML);
             }
             var inner = plate.querySelector(".plate-inner");
             inner.innerHTML = svgCache.get(entry);

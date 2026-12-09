@@ -1,0 +1,54 @@
+{
+  "owner": "PraiseRo",
+  "generated": "2026-12-09T22:31:41.177Z",
+  "repos": [
+    {
+      "name": "JamLock",
+      "title": "JamLock",
+      "label": "Real-time audio",
+      "description": "Free, real-time synchronized music rooms with collaborative queues, sub-second search, drift correction, and live chat",
+      "language": "JavaScript",
+      "stars": 0,
+      "updated": "2026-11-12",
+      "url": "https://github.com/PraiseRo/JamLock",
+      "homepage": "",
+      "preview": "assets/previews/jamlock.png"
+    },
+    {
+      "name": "SQUEEZR",
+      "title": "SQUEEZR",
+      "label": "Desktop app",
+      "description": "A free, modern file archiver focused on smart compression, fast extraction, secure archives, and an intuitive Windows experience.",
+      "language": "C#",
+      "stars": 0,
+      "updated": "2026-08-10",
+      "url": "https://github.com/PraiseRo/SQUEEZR",
+      "homepage": "",
+      "preview": "assets/previews/squeezr.png"
+    },
+    {
+      "name": "Gitfolio",
+      "title": "Gitfolio",
+      "label": "Developer tool",
+      "description": "Gitfolio connects to your GitHub and turns your commits, PRs, and issues into clean daily, weekly, and monthly activity reports.",
+      "language": "TypeScript",
+      "stars": 0,
+      "updated": "2026-07-23",
+      "url": "https://github.com/PraiseRo/Gitfolio",
+      "homepage": "",
+      "preview": "assets/previews/gitfolio.png"
+    },
+    {
+      "name": "Project-P-",
+      "title": "Project P",
+      "label": "Desktop automation",
+      "description": "Control your PC at the speed of thought. Project P lives in the corner of your screen",
+      "language": "Python",
+      "stars": 0,
+      "updated": "2026-08-15",
+      "url": "https://github.com/PraiseRo/Project-P-",
+      "homepage": "",
+      "preview": "assets/previews/project-p.png"
+    }
+  ]
+}
