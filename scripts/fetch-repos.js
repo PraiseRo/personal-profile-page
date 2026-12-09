@@ -77,6 +77,12 @@ async function main() {
 
     // previews: first-party copies of GitHub's rendered repo cards
     await Promise.all(repos.map(async (repo) => {
+        const target = path.join(ROOT, repo.preview);
+        // never clobber a real screenshot with the generated card
+        if (fs.existsSync(target)) {
+            console.log(`  preview kept (already present): ${repo.preview}`);
+            return;
+        }
         const url = `https://opengraph.githubassets.com/1/${OWNER}/${repo.name}`;
         try {
             const img = await fetch(url, { headers: HEADERS });
