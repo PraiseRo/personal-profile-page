@@ -41,7 +41,7 @@ Any static host works; there is nothing to compile.
 | `index.html` | All copy and structure |
 | `styles.css` | Tokens, rail, sheet, plates, print styles |
 | `script.js` | ~190 lines: theme, clock, copy, reveals, pointer layer |
-| `assets/fonts/` | Geist (variable, 100–900) and Geist Mono (woff2) |
+| `assets/fonts/` | Geist and Geist Mono, both variable (100–900), subset to latin |
 | `PLAN.md` | The research and plan this build came from |
 
 ## Make it yours
@@ -59,7 +59,7 @@ Any static host works; there is nothing to compile.
 6. **Email** — `mailto:` plus the Copy button (`data-copy` on the button).
 7. **Colours** — `--paper`, `--ink`, `--muted`, `--rule`, `--accent` at the top of
    `styles.css`; the dark palette is the block underneath.
-8. **Type** — the three `@font-face` files and the `--serif / --sans / --mono` tokens.
+8. **Type** — the two `@font-face` files and the `--serif / --sans / --mono` tokens.
 
 ## Interaction notes
 
@@ -100,7 +100,12 @@ seasonal maths.
 | Long tasks after load | none |
 | CLS | 0.000 mobile / 0.000 desktop |
 | DOM nodes | ~190 |
-| Payload | 14 KB HTML + 21 KB CSS + 6 KB JS + 39 KB fonts, no third-party requests |
+| Payload (gzip) | 4.1 KB HTML + 6.0 KB CSS + 6.2 KB JS + 61.6 KB fonts, no third-party requests |
+
+The two font files are the full Geist variable fonts reduced with `pyftsubset` to
+latin, latin-1, punctuation and arrows (`U+0000-00FF`, `U+2000-206F`, `U+2190-21FF`
+et al.), keeping the `wght` axis. That takes them from 113 KB to 61 KB. If you add
+a glyph outside that range, re-subset rather than shipping the full file.
 
 Budget for future edits: keep JS under ~12 KB gzipped, animate only `transform`
 and `opacity`, and avoid large-area `blur()` / `backdrop-filter` (measured at 34 fps
