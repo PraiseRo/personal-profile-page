@@ -1,0 +1,60 @@
+# ---------- local tooling / session state ----------
+.open-agents-dev-server-*.pid
+.open-agents-dev-server-state.json
+.open-agents-*
+
+# ---------- OS cruft ----------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ---------- editors ----------
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.project
+.settings/
+
+# ---------- dependencies (none today; here for later) ----------
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/releases
+!.yarn/plugins
+!.yarn/versions
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# ---------- build output ----------
+dist/
+build/
+.cache/
+.parcel-cache/
+.temp/
+.tmp/
+
+# ---------- env & secrets (must never be committed) ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets.json
+
+# ---------- deploy / host metadata ----------
+.vercel/
+.netlify/
+.wrangler/
