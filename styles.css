@@ -680,6 +680,20 @@ h3 {
     transform: translate(2px, -2px);
 }
 
+/* status label where a shipped entry would have a repo link */
+.e-status,
+.e-link.e-status {
+    color: var(--muted);
+    border-bottom-style: dashed;
+    border-bottom-color: var(--rule);
+    cursor: default;
+}
+
+.e-link.e-status:hover {
+    color: var(--muted);
+    border-color: var(--rule);
+}
+
 /* inline plate (touch, keyboard, print) */
 .e-plate {
     align-self: start;
