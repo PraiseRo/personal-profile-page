@@ -376,11 +376,14 @@
         if (plate) {
             cx += (px - cx) * 0.14;
             cy += (py - cy) * 0.14;
+            // measure both axes: an image plate is wider than it is tall
             var w = plate.offsetWidth || 220;
-            var half = w / 2;
-            var x = Math.min(Math.max(cx + half * 0.9, half + 8), window.innerWidth - half - 8);
-            var y = Math.min(Math.max(cy - half * 0.55, half + 8), window.innerHeight - half - 8);
-            plate.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+            var h = plate.offsetHeight || w;
+            var halfW = w / 2;
+            var halfH = h / 2;
+            var x = Math.min(Math.max(cx + halfW * 0.9, halfW + 8), window.innerWidth - halfW - 8);
+            var y = Math.min(Math.max(cy - halfH * 0.55, halfH + 8), window.innerHeight - halfH - 8);
+            plate.style.transform = "translate3d(" + (x - halfW) + "px," + (y - halfH) + "px,0)";
         }
         // light table trails a little behind the cursor
         if (table && table.classList.contains("on")) {

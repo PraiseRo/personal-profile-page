@@ -22,10 +22,7 @@ const API = "https://api.github.com";
  * tell us: the short discipline label under each title.
  */
 const CURATION = [
-    { repo: "JamLock", label: "Real-time audio" },
-    { repo: "SQUEEZR", label: "Desktop app" },
-    { repo: "Gitfolio", label: "Developer tool" },
-    { repo: "Project-P-", label: "Desktop automation" }
+    { repo: "JamLock", label: "Real-time audio" }
 ];
 
 const ROOT = path.join(__dirname, "..");
