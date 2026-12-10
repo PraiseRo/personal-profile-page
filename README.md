@@ -34,6 +34,27 @@ python3 -m http.server 8000 --directory .   # → http://localhost:8000
 
 Any static host works; there is nothing to compile.
 
+### Open it on your phone (same Wi-Fi)
+
+```bash
+node server.js
+# local  http://localhost:4321
+# phone  http://<your-lan-ip>:4321
+```
+
+`server.js` binds `0.0.0.0`, so any device on the same network can open the
+`phone` URL it prints (find your address with `ipconfig` on Windows). If the
+phone times out, Windows Firewall is blocking the port — allow Node.js for the
+Private profile, or run once in an Administrator shell:
+
+```powershell
+netsh advfirewall firewall add rule name="Portfolio 4321" dir=in action=allow protocol=TCP localport=4321
+```
+
+That URL only works on the local network. For public access, put the folder on
+any static host (the live-cursor presence feature needs `server.js`, so it will
+be off there).
+
 ## Files
 
 | File | Purpose |
@@ -62,9 +83,11 @@ Any static host works; there is nothing to compile.
 ## Where the projects come from
 
 `scripts/fetch-repos.js` reads the public GitHub API for `PraiseRo`, keeps the
-four repos listed in `CURATION` (in that order), and writes `data/repos.json` plus
-`assets/previews/<repo>.png` from GitHub's Open Graph cards. No token, because
-every listed repo is public.
+repos listed in `CURATION` (in that order), and writes `data/repos.json` plus
+`assets/previews/<repo>.png` from GitHub's Open Graph cards. If you have already
+put a hand-made `assets/previews/<repo>.webp` in place, the script keeps it and
+records that `.webp` path in the snapshot instead of claiming a `.png` that does
+not exist. No token, because every listed repo is public.
 
 ```bash
 node scripts/fetch-repos.js   # re-run after pushing something new

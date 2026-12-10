@@ -37,6 +37,18 @@ const HEADERS = {
 
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+// A hand-placed .webp screenshot wins over the generated .png card. Reading the
+// extension off the disk is what keeps `preview` from naming a file that does
+// not exist — the old build always claimed `.png`, even when the page used .webp.
+const PREVIEW_EXTS = [".webp", ".png"];
+function previewFor(name) {
+    const base = path.join(PREVIEW_DIR, slug(name));
+    for (const ext of PREVIEW_EXTS) {
+        if (fs.existsSync(base + ext)) return `assets/previews/${slug(name)}${ext}`;
+    }
+    return `assets/previews/${slug(name)}.png`;
+}
+
 async function main() {
     const res = await fetch(`${API}/users/${OWNER}/repos?per_page=100&sort=updated`, { headers: HEADERS });
     if (!res.ok) {
@@ -64,7 +76,7 @@ async function main() {
             updated: (r.pushed_at || "").slice(0, 10),
             url: r.html_url,
             homepage: r.homepage || "",
-            preview: `assets/previews/${slug(r.name)}.png`
+            preview: previewFor(r.name)
         });
     }
 

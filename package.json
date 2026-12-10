@@ -1,0 +1,13 @@
+{
+  "name": "personal-profile-page",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static portfolio with a dependency-free local server and live cursor presence.",
+  "scripts": {
+    "start": "node server.js",
+    "repos": "node scripts/fetch-repos.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,9 +1,48 @@
-# Plan — rebuilding the portfolio from the top-8 research
+# Plan — fix invented paths, the server crash, and plan-mode false blocks
+
+Added 2026-12-10. All four findings were reproduced, not inferred.
+
+## 1. Plan mode blocks its own read-only commands
+File: `~/.free-pi/agent/extensions/plan-mode/utils.ts`
+- `SEGMENT_SPLIT` splits on `|`, `;`, `&&` even inside quotes, so
+  `grep -oE '(href|src)="[^"]+"'` is chopped at the inner `|` and rejected.
+- `DESTRUCTIVE_PATTERNS` matches any `>` outside `<<`, so `-w "x -> y"` reads
+  as a redirect and is rejected.
+- `SAFE_PATTERNS` has no `powershell`, `pwsh`, `netstat`, `ipconfig`,
+  `netsh ... show`, or `node --check`.
+Fix: quote-aware splitting; ignore `>`, `|`, `;` inside single/double quotes;
+add the missing read-only commands.
+
+## 2. Server crashes on a malformed URL
+File: `server.js` — `file()` calls `decodeURIComponent(req.url)` unguarded.
+`GET /%ZZ` throws `URIError` and the process exits. Reproduced: port 4321 dead
+afterwards. Fix: try/catch → 400. Also make the traversal guard
+(`abs.startsWith(ROOT)`) check `ROOT + path.sep`.
+
+## 3. Invented `.png` preview paths
+`assets/previews/` holds `hearth.webp`, `jamlock.webp`, `nac.webp`, `re-cord.webp`.
+- `data/repos.json` → `assets/previews/jamlock.png` (does not exist)
+- `scripts/fetch-repos.js` → writes `.png`, page reads `.webp`
+- `README.md:87` → documents `.png`
+- `server.js` `TYPES` has no `.webp` → served as `application/octet-stream`
+Fix: make the script derive the extension from the file it writes, point the
+snapshot/README at `.webp`, add the MIME type.
+
+## 4. Stale state files and a dead URL
+- `.open-agents-dev-server-state.json` says port `3000`; the server runs `4321`.
+- `.open-agents-dev-server-3000.pid` contains `49`, which is not a PID.
+- `PLAN.md` cites `https://sb-5jcioc7s9l7n.vercel.app`, which returns 404.
+  (Fixed below: the URL is gone, so the plan now says local-only.)
+- `server.js` header documents `npm start`, but there is no `package.json`.
+
+---
+
+# Old plan — rebuilding the portfolio from the top-8 research
 
 Status: **implemented.** Decisions taken: sticky left rail, four drawn plates,
 short entries (no separate case-sheet pages).
 Build: `index.html` / `styles.css` / `script.js`, served at
-`http://localhost:4321` → https://sb-5jcioc7s9l7n.vercel.app
+`http://localhost:4321` (local only — the former vercel URL now returns 404)
 Measured after build: 60.4 fps at 390 px and 60.5 fps at 1440 px, also under
 4× CPU throttle; CLS 0.000–0.018; no long tasks.
 

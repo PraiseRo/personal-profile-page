@@ -2,13 +2,14 @@
  * Static host + live cursor presence.
  *
  * No dependencies: plain http, Server-Sent Events out, tiny POSTs in.
- * `npm start` → http://localhost:4321
+ * `node server.js` → http://localhost:4321 (see the `phone` URL it prints)
  *
  * /presence        SSE stream of cursor positions (one JSON event per message)
  * /cursor          POST {id, x, y} — x and y normalised to 0..1
  */
 const http = require("http");
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 
 const ROOT = __dirname;
@@ -23,6 +24,11 @@ const TYPES = {
     ".woff2": "font/woff2",
     ".svg": "image/svg+xml",
     ".png": "image/png",
+    ".webp": "image/webp",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".ico": "image/x-icon",
+    ".txt": "text/plain; charset=utf-8",
     ".json": "application/json",
 };
 
@@ -100,11 +106,19 @@ function cursor(req, res) {
 }
 
 function file(req, res) {
-    const url = decodeURIComponent(req.url.split("?")[0]);
+    let url;
+    try {
+        url = decodeURIComponent(req.url.split("?")[0]);
+    } catch (e) {
+        res.writeHead(400, { "Content-Type": "text/plain" }).end("Bad request");
+        return;
+    }
     const rel = url === "/" ? "index.html" : url.replace(/^\/+/, "");
     const abs = path.join(ROOT, rel);
 
-    if (!abs.startsWith(ROOT)) {
+    // path.sep matters: without it "/.." can resolve to a sibling folder whose
+    // name merely starts with ROOT (personal-profile-page-evil).
+    if (abs !== ROOT && !abs.startsWith(ROOT + path.sep)) {
         res.writeHead(403).end("Forbidden");
         return;
     }
@@ -145,4 +159,20 @@ setInterval(() => {
     }
 }, 5000).unref();
 
-server.listen(PORT, () => console.log("http://localhost:" + PORT));
+/** Every non-internal IPv4 address, so you can open the site from a phone. */
+function lanUrls(port) {
+    const out = [];
+    for (const list of Object.values(os.networkInterfaces())) {
+        for (const net of list || []) {
+            if (net.family === "IPv4" && !net.internal) out.push("http://" + net.address + ":" + port);
+        }
+    }
+    return out;
+}
+
+// 0.0.0.0 = listen on the Wi-Fi/LAN interface too, not just loopback.
+server.listen(PORT, "0.0.0.0", () => {
+    console.log("local  http://localhost:" + PORT);
+    const lan = lanUrls(PORT);
+    if (lan.length) for (const url of lan) console.log("phone  " + url);
+});
