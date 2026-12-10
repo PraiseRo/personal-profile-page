@@ -9,7 +9,7 @@
     src: url("assets/fonts/geist.woff2") format("woff2");
     font-weight: 100 900;
     font-style: normal;
-    font-display: swap;
+    font-display: optional;
 }
 
 @font-face {
@@ -17,7 +17,20 @@
     src: url("assets/fonts/geist-mono.woff2") format("woff2");
     font-weight: 400;
     font-style: normal;
-    font-display: swap;
+    font-display: optional;
+}
+
+/* Metric-matched stand-in. `font-display: optional` already means the page
+   never swaps mid-read, so this only keeps the one-in-a-hundred cold load
+   from sitting in a noticeably different box. Tuned against the h1's height
+   in headless Chrome; see scripts/README for the measurement. */
+@font-face {
+    font-family: "Geist Fallback";
+    src: local("Segoe UI"), local("Helvetica Neue"), local("Arial");
+    size-adjust: 87%;
+    ascent-override: 96%;
+    descent-override: 24%;
+    line-gap-override: 0%;
 }
 
 /* ---------- Tokens ---------- */
@@ -30,8 +43,8 @@
     --rule-strong: #15150f;
     --accent: #bf3b1d;
 
-    --display: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-    --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --display: "Geist", "Geist Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
     --rail: 17.5rem;
@@ -1272,6 +1285,7 @@ h3 {
 html.js [data-reveal] {
     opacity: 0;
     transform: translateY(12px);
+    transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
 }
 
 html.js [data-reveal].in {

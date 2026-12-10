@@ -194,13 +194,25 @@
     // scrolling back up or down re-triggers each block. The reset while offscreen
     // is instant (the transition lives on .in in styles.css), so the reader only
     // ever sees the fade-up, never a reverse animation.
+    // The class is toggled with hysteresis: it goes on as soon as the block is
+    // on screen, and only comes off once the block is completely gone (plus a
+    // 10% cushion). A single toggle on entry lets a block sitting on the
+    // viewport edge flip on and off every few pixels of scroll, which reads as
+    // flicker rather than as a fade.
     var revealables = document.querySelectorAll("[data-reveal]");
     if ("IntersectionObserver" in window) {
         var rIO = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
-                entry.target.classList.toggle("in", entry.isIntersecting);
+                var box = entry.boundingClientRect;
+                var vh = window.innerHeight || document.documentElement.clientHeight;
+                var onScreen = entry.intersectionRatio > 0.05 && box.bottom > 0 && box.top < vh;
+                if (onScreen) {
+                    entry.target.classList.add("in");
+                } else if (box.bottom < -vh * 0.1 || box.top > vh * 1.1) {
+                    entry.target.classList.remove("in");
+                }
             });
-        }, { rootMargin: "-8% 0px -8% 0px", threshold: 0.08 });
+        }, { rootMargin: "0px 0px -6% 0px", threshold: [0, 0.05, 0.2, 0.5] });
         revealables.forEach(function (el) { rIO.observe(el); });
     } else {
         revealables.forEach(function (el) { el.classList.add("in"); });
