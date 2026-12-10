@@ -1297,6 +1297,12 @@ html.js [data-reveal].in {
 
 /* ---------- Rail collapse ---------- */
 @media (max-width: 1000px) {
+    html {
+        /* the rail becomes a sticky top bar here: keep anchors and
+           scrollIntoView targets out from under it (bar is ~86px) */
+        scroll-padding-top: 6rem;
+    }
+
     .shell {
         grid-template-columns: minmax(0, 1fr);
         gap: 0;
@@ -1385,6 +1391,11 @@ html.js [data-reveal].in {
 
 /* ---------- Small screens ---------- */
 @media (max-width: 700px) {
+    html {
+        /* the nav wraps to two rows under 700px; the bar grows to ~122px */
+        scroll-padding-top: 7.75rem;
+    }
+
     :root {
         --pad: 1.1rem;
     }

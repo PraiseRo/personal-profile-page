@@ -7,6 +7,18 @@
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
+    // ---------------------------------------------------------------- landing
+    // A reload starts at the top; only a history move (back/forward) keeps the
+    // offset the browser remembers. Taking restoration out of the browser's
+    // hands is what makes the position predictable, since it otherwise restores
+    // a mid-page offset before the fonts settle and before an entry re-opens.
+    var cameFromHistory = false;
+    try {
+        var navEntry = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+        cameFromHistory = !!navEntry && navEntry.type === "back_forward";
+        if (!cameFromHistory && "scrollRestoration" in history) history.scrollRestoration = "manual";
+    } catch (e) { }
+
     // ---------------------------------------------------------------- theme
     var themeBtn = document.querySelector(".theme");
     var themeLabel = document.querySelector(".theme-label");
@@ -275,12 +287,21 @@
     })();
 
     // ---------------------------------------------------------------- nav + progress
+    // Only sections the rail actually links to take part in the scroll-spy, so
+    // an unlinked block (the "deleted" section) can never claim the highlight.
     var navLinks = Array.prototype.slice.call(document.querySelectorAll(".rail-nav a"));
     var sections = navLinks.map(function (a) {
         return document.querySelector(a.getAttribute("href"));
-    });
+    }).filter(Boolean);
     var bar = document.querySelector(".progress i");
     var ticking = false;
+    var tops = [];
+
+    // offsetTop is stable until the layout moves (resize, the rail collapsing),
+    // so it is read once and refreshed on resize rather than every frame.
+    function measure() {
+        tops = sections.map(function (section) { return section.offsetTop; });
+    }
 
     function onScroll() {
         if (ticking) return;
@@ -294,16 +315,33 @@
                 bar.style.transform = "translateY(" + Math.round(track * (max > 0 ? Math.min(y / max, 1) : 0)) + "px)";
             }
 
+            // remember where the reader is, so Back/Forward can return here
+            if (Math.abs(y - lastSavedY) > 40) {
+                lastSavedY = y;
+                try {
+                    history.replaceState(Object.assign({}, history.state || {}, { y: Math.round(y) }), "");
+                } catch (e) { }
+            }
+
             var here = null;
-            sections.forEach(function (section) {
-                if (section && section.offsetTop - window.innerHeight * 0.35 <= y) here = section.id;
-            });
+            for (var i = 0; i < sections.length; i++) {
+                if (tops[i] - window.innerHeight * 0.35 <= y) here = sections[i].id;
+            }
+            // The last section owns the end of the document. Its top can sit
+            // further down than the page is able to scroll, so its threshold is
+            // never crossed and the rail would otherwise stay on the section
+            // before it all the way to the footer.
+            if (max > 0 && y >= max - 2 && sections.length) {
+                here = sections[sections.length - 1].id;
+            }
             navLinks.forEach(function (a) {
                 a.classList.toggle("is-active", a.getAttribute("href") === "#" + here);
             });
         });
     }
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", function () { measure(); onScroll(); }, { passive: true });
+    measure();
     onScroll();
 
     // headline that steps aside: words lean away from the pointer and settle back
@@ -508,10 +546,54 @@
         entry.id = "work-" + (i + 1);
         if (location.hash === "#" + entry.id) entry.open = true;
         entry.addEventListener("toggle", function () {
-            if (entry.open) history.replaceState(null, "", "#" + entry.id);
-            else if (location.hash === "#" + entry.id) history.replaceState(null, "", location.pathname);
+            // carry the saved offset through the rewrite so Back can still restore it
+            var state = { y: Math.round(window.scrollY) };
+            if (entry.open) history.replaceState(state, "", "#" + entry.id);
+            else if (location.hash === "#" + entry.id) history.replaceState(state, "", location.pathname);
         });
     });
+
+    // Landing, once the entry ids exist: a hash wins (an entry first, then a
+    // section), otherwise the top of the page. Every jump is `instant` — the
+    // sheet scrolls smoothly by default, and a correction on load should never
+    // play as an animation the reader did not ask for.
+    // Within-document Back/Forward: "manual" restoration means the page has to
+    // put itself back, so the offset is remembered on each history entry and
+    // replayed on popstate.
+    var lastSavedY = -1;
+    window.addEventListener("popstate", function () {
+        var state = history.state;
+        if (state && typeof state.y === "number") {
+            window.scrollTo({ top: state.y, behavior: "instant" });
+            lastSavedY = state.y;
+        }
+    });
+
+    (function land() {
+        if (cameFromHistory) return;
+
+        function jump(el) {
+            if (el) el.scrollIntoView({ behavior: "instant", block: "start" });
+            else window.scrollTo({ top: 0, behavior: "instant" });
+        }
+
+        var hash = location.hash;
+        if (hash && hash.length > 1) {
+            var opened = entries.filter(function (e) { return "#" + e.id === hash; })[0];
+            if (opened) {
+                opened.open = true;
+                // the panel only gains its height once the toggle has applied
+                requestAnimationFrame(function () { jump(opened); });
+                return;
+            }
+            var section = document.getElementById(hash.slice(1));
+            if (section) {
+                jump(section);
+                return;
+            }
+        }
+        jump(null);
+    })();
 
     // ---------------------------------------------------------------- split-flap board
     // Availability as an airport board: each cell flips through a random glyph
