@@ -189,16 +189,11 @@
     });
 
     // ---------------------------------------------------------------- reveals
-    // Replays on every crossing, in both directions. The observer stays attached
-    // for the life of the page and the class is toggled rather than set once, so
-    // scrolling back up or down re-triggers each block. The reset while offscreen
-    // is instant (the transition lives on .in in styles.css), so the reader only
-    // ever sees the fade-up, never a reverse animation.
-    // The class is toggled with hysteresis: it goes on as soon as the block is
-    // on screen, and only comes off once the block is completely gone (plus a
-    // 10% cushion). A single toggle on entry lets a block sitting on the
-    // viewport edge flip on and off every few pixels of scroll, which reads as
-    // flicker rather than as a fade.
+    // The block fades up once it is on screen and resets only after it has
+    // left the viewport entirely (plus a 10% cushion), so a later pass plays
+    // it again. The cushion is the point: testing raw isIntersecting lets a
+    // block sitting on the viewport edge flip on and off every few pixels of
+    // scroll, which reads as flicker rather than as a fade.
     var revealables = document.querySelectorAll("[data-reveal]");
     if ("IntersectionObserver" in window) {
         var rIO = new IntersectionObserver(function (entries) {

@@ -1279,9 +1279,10 @@ h3 {
 }
 
 /* ---------- Reveal ---------- */
-/* The transition lives on .in only, so entering animates and leaving snaps.
-   That way a block that scrolls away resets invisibly and replays cleanly on
-   the next pass, in either direction. */
+/* Entering fades up over 0.6s; leaving fades back down over 0.3s instead of
+   snapping. The reset only happens once the block is well clear of the
+   viewport (see the observer in script.js), so the exit fade is never seen
+   mid-read, but a reverse crossing no longer reads as a jump-cut. */
 html.js [data-reveal] {
     opacity: 0;
     transform: translateY(12px);

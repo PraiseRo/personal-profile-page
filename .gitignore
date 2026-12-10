@@ -58,3 +58,6 @@ secrets.json
 .vercel/
 .netlify/
 .wrangler/
+
+# ---------- runtime logs ----------
+server.log
