@@ -1,34 +1,23 @@
-# personal-profile-page — working notes
+# Project: personal-profile-page
 
-Static portfolio. No build step, no dependencies, no package.json.
+## Facts
+- Stack: plain HTML/CSS/JS (no framework, no build step; Node static server for local preview)
+- Entry file: index.html
+- Run/preview: node server.js → http://localhost:4321 (or npm start, which runs node server.js)
+- Design tokens (colors, fonts, type scale, spacing): styles.css, the :root block at the top
+- Theme switching (light/dark): prefers-color-scheme media query, plus [data-theme="dark"|"light"] on <html> set by the .theme button in script.js and saved in localStorage under "theme"
+- Key files: index.html, styles.css, script.js, server.js, assets/fonts/ (Geist + Geist Mono woff2), assets/previews/ (four 1200×630 WebP), data/repos.json, scripts/fetch-repos.js, shots/
 
-## Run
-- `node server.js` → http://localhost:4321. It is usually already running; do not
-  restart it unless the prompt asks.
-- Edit `index.html`, `styles.css`, `script.js` and reload. Nothing to compile.
+## Conventions
+- Reuse existing design tokens. Never hardcode new colors, fonts, or sizes.
+- Mobile-first. Verify at 390px and 1280px widths.
+- Semantic HTML, touch targets at least 44px, AA contrast.
+- No new libraries or build steps without asking.
+- Images: always set width and height. Never lazy-load images inside closed <details> or hidden panels (their fetch is deferred until visible). Size files to their display size and use srcset when the source is much larger.
+- Scope: change only the layout, styling, logic, or asset files the task needs.
 
-## Verify — only when the prompt asks for it
-- Syntax: `node --check script.js`.
-- Live behaviour: one small headless-Chrome CDP script under `$TEMP`, run once.
-  Never a second pass to re-confirm a number the first pass already produced.
-- Measure once, do the arithmetic, make the edit. Skip verification entirely when
-  the edit's outcome is obvious.
+## Protected
+- Never edit or overwrite PLAN.md or any existing docs unless asked.
 
-## Map
-- `script.js` — single IIFE, blocks in order: theme, clock + sky tint, copy,
-  reveals, lightbox, repo snapshot, nav + progress, headline pointer effect,
-  pointer layer/plate, entry ids + landing, split-flap board, live cursors, print.
-- `styles.css` — tokens at top, layout next, then media queries: 1000px (rail
-  collapses to a sticky top bar), 700px (small screens), reduced-motion, print.
-- `index.html` — rail, then `#work`, `#notes`, `#about`, `#deleted`, `#contact`,
-  then the lightbox dialog.
-- `data/repos.json` — optional; refreshes the volatile fields of the work entries.
-
-## Rules for this repo
-- Never `cd`. Commands already run in this folder; a `cd` can only be wrong.
-- Only use paths that appear in the prompt, in tool output, or in an `ls` result.
-- Leave `assets/` alone unless asked. Previews are 1200×630 WebP.
-- Keep the page usable with JavaScript blocked: `<details>` must open, links and
-  the copy button must work on their own.
-- Every animation needs a `prefers-reduced-motion` path.
-- Do not paste credentials, tokens or broker logins into any file here.
+## Done means
+- Works at both widths, no console errors, no unrelated files changed, summary reported.

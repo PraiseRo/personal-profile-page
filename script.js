@@ -255,6 +255,20 @@
         });
     })();
 
+    // ---------------------------------------------------------------- preview warm-up
+    // A plate lives inside a closed <details>, so nothing paints it until the
+    // entry is opened. Fetching it early is not enough on a phone: decoding the
+    // 1200×630 bitmap is the part that stalls the first paint, so decode it now.
+    // No-ops where decode() is missing or the image is already decoded.
+    Array.prototype.forEach.call(document.querySelectorAll(".e-plate img"), function (img) {
+        if (typeof img.decode !== "function") return;
+        function warm() {
+            img.decode().catch(function () { });
+        }
+        if (img.complete) warm();
+        else img.addEventListener("load", warm, { once: true });
+    });
+
     // ---------------------------------------------------------------- github snapshot
     // The rows are authored statically, so the page reads fine with JS off and the
     // prose stays editable by hand. When data/repos.json exists, the volatile
